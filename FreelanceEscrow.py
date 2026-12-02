@@ -1,3 +1,5 @@
+# { "Depends": "py-genlayer:test" }
+# v0.1.0
 # FreelanceEscrow — GenLayer Intelligent Contract (DRAFT, untested in Studio)
 #
 # What it is: a reusable escrow-verdict primitive for freelance work.
@@ -33,9 +35,12 @@
 #
 # API notes (verified against GenLayer docs + deployed Studio contracts,
 # 2 Dec 2026): base class gl.Contract; sender gl.message.sender_address;
-# TreeMap.get(key, default) is used by deployed contracts; the
-# "Depends: py-genlayer:..." header hash is filled in by Studio on
-# deploy — do not invent one here.
+# TreeMap.get(key, default) is used by deployed contracts.
+# Runner header: line 1 MUST be the Depends runner comment or Studio
+# fails with "Could not load contract schema" (GenVM error
+# invalid_contract / absent_runner_comment — see genlayer-studio issue
+# #1609). "py-genlayer:test" is the Studio runner alias; for a real
+# network, pin that network's runner hash instead.
 #
 # Language: Python. No frontend, no website needed for this category.
 
