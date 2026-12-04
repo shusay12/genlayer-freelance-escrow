@@ -7,20 +7,24 @@ GenLayer Portal **Builder → Intelligent Contracts** contribution
 (0–500 pts). One deployment = one escrow program:
 
 1. Client calls `create_task(brief, budget)` — the brief is the job spec.
+   Task ids are sequential from 0; the new id is `get_task_count() - 1`.
 2. Freelancer calls `submit_delivery(task_id, delivery)` — a URL and/or text.
 3. Anyone calls `judge_delivery(task_id)` — GenLayer validators judge the
    delivery against the brief on three fixed criteria and reach consensus
    on `RELEASE` (pay the freelancer) or `REFUND` (return the budget).
-4. The client calls `release()` / `refund()` — gated on the verdict.
+4. Anyone calls `release(task_id)` / `refund(task_id)` — each is gated on
+   the stored verdict, so only the verdict's own settlement can execute.
 
 ## Why it fits the category (per the Portal form, read 2 Dec 2026)
 
 - **Standalone, reusable contract** — no frontend, no website needed.
 - **Real consensus / equivalence logic** — the judgement is
-  non-deterministic, so it uses `gl.eq_principle.prompt_non_comparative`
-  (the documented LlmHelloWorld pattern): the leader proposes a verdict,
-  validators judge it against the same criteria. No `strict_eq` on LLM
-  output. Everything after the verdict is deterministic Python.
+  non-deterministic, so it follows Studio's own `llm_erc20` pattern:
+  the leader runs the judge prompt via `gl.nondet.exec_prompt`, and
+  validators re-run the same prompt and must agree exactly on the
+  verdict via `gl.eq_principle.strict_eq`. Strict equality is practical
+  here because the verdict is a single word (`RELEASE` / `REFUND`).
+  Everything after the verdict is deterministic Python.
 - **Not a rejected shape** — not hello-world, not simple storage, not a
   thin LLM wrapper: the contract adds the escrow state machine (task
   lifecycle, client-only release/refund, verdict binding) around the
@@ -31,18 +35,26 @@ GenLayer Portal **Builder → Intelligent Contracts** contribution
 
 ## Files
 
-- `FreelanceEscrow.py` — the contract (Python, `gl.Contract`).
+- `FreelanceEscrow.py` — the contract (Python, `gl.contract.Contract`).
 - `README.md` — this file (the documentation the form asks for).
 
 ## Status — read before deploying
 
-- **DRAFT, untested in Studio.** Python syntax checked locally
-  (`py_compile` passes); the GenLayer API surface was checked against
-  the GenLayer docs and deployed Studio contracts on 2 Dec 2026
-  (`gl.Contract`, `gl.message.sender_address`,
-  `gl.eq_principle.prompt_non_comparative`, `TreeMap`, `gl.vm.UserError`).
-  Studio is still the place where the exact py-genlayer version is
-  verified — if Studio rejects a call, fix the call, do not fake a deploy.
+- **Schema-verified in Studio, not yet deployed.** Python syntax checked
+  locally (`py_compile` passes). The API surface follows the built-in
+  examples of GenLayer Studio v0.123.3 (`gl.contract.Contract`,
+  `gl.storage.TreeMap`, `gl.message.sender_address`,
+  `gl.nondet.exec_prompt`, `gl.eq_principle.strict_eq`), and the exact
+  file in this repo was verified on 2 Dec 2026 to load its schema in
+  Studio (Constructor Inputs render, Deploy button appears). Runtime
+  behaviour is verified at deploy/smoke-test time — if Studio rejects a
+  call, fix the call, do not fake a deploy.
+- **Studio gotcha (learned the hard way, 2 Dec 2026):** keep NOTHING
+  between the two runner header lines and the imports — no comment
+  lines at all. A comment block there makes Studio v0.123.3 fail with
+  "Could not load contract schema" (`invalid_contract runner
+  malformed`), even though the identical code loads without it.
+  Comments inside the class are fine.
 - **No token movement yet.** The contract records the budget and the
   binding verdict; the payout follows the verdict flag. Whether Studio
   testnet supports an in-contract value transfer is a follow-up to test
@@ -58,7 +70,7 @@ GenLayer Portal **Builder → Intelligent Contracts** contribution
 2. Deploy with your own wallet (test GEN). Copy the contract address.
 3. Smoke-test, in order: `create_task` (a real brief, budget e.g. 100)
    → `submit_delivery` (a real delivery) → `judge_delivery` → read
-   `get_task` and check the verdict + reason make sense → `release` or
+   `get_task` and check the stored verdict makes sense → `release` or
    `refund` as the verdict says.
 4. Send the contract address back to Muse, with the Studio link.
 
