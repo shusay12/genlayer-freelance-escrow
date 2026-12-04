@@ -40,8 +40,13 @@ GenLayer Portal **Builder → Intelligent Contracts** contribution
 
 ## Status — read before deploying
 
-- **Schema-verified in Studio, not yet deployed.** Python syntax checked
-  locally (`py_compile` passes). The API surface follows the built-in
+- **Deployed on GenLayer Studio (chain 61999).** Contract address:
+  `0x05048d511bad0334E6C99cD4A2FE75B1f3a10F0C`, deployed 4 Dec 2026 by
+  `0xD816E4312eFB407dE7CdBaF44CB37C6BAAa3a58a`, deploy tx
+  `0xa75eaebc82d9909b52007b000a5a5f65b1158b3355ab07da1504342d8c92237b`
+  (explorer: https://explorer-studio.genlayer.com/address/0x05048d511bad0334E6C99cD4A2FE75B1f3a10F0C).
+  Before deploying, the schema was verified in Studio (see below).
+  Python syntax checked locally (`py_compile` passes). The API surface follows the built-in
   examples of GenLayer Studio v0.123.3 (`gl.contract.Contract`,
   `gl.storage.TreeMap`, `gl.message.sender_address`,
   `gl.nondet.exec_prompt`, `gl.eq_principle.strict_eq`), and the exact
